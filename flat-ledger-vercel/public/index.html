@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flat Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <p class="eyebrow">Property expense ledger</p>
+    <h1>Flat Ledger</h1>
+    <p>Every rupee toward the flat — booking, loan, interiors — tracked in one place, backed by a real database on your machine.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="fallbackBanner"></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-filter="all">All</button>
+      <button class="tab" data-filter="Pending">Pending</button>
+      <button class="tab" data-filter="Partial">Partial</button>
+      <button class="tab" data-filter="Paid">Paid</button>
+    </div>
+    <button class="btn-add" id="btnAdd">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New entry
+    </button>
+  </div>
+
+  <div style="display:flex; justify-content:flex-end; margin:-10px 0 16px;">
+    <button class="btn-secondary" id="btnBackup" style="font-size:12px;padding:7px 12px;">Download backup (JSON, includes receipts)</button>
+  </div>
+
+  <div id="listWrap"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">New entry</h2>
+    <p class="modal-sub">Receipts you attach below save immediately. Other fields save when you click Save entry.</p>
+    <form id="entryForm">
+      <div class="field">
+        <label>What's this for</label>
+        <input type="text" id="f_title" placeholder="e.g. Booking amount to builder" required />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Category</label>
+          <select id="f_category">
+            <option>Booking amount</option>
+            <option>Down payment</option>
+            <option>Registration & stamp duty</option>
+            <option>Home loan EMI</option>
+            <option>Interior & furnishing</option>
+            <option>Brokerage</option>
+            <option>Legal fees</option>
+            <option>Maintenance & deposit</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Paid to</label>
+          <input type="text" id="f_paidTo" placeholder="e.g. Builder, Bank" />
+        </div>
+      </div>
+      <div class="field" id="categoryOtherField" style="display:none;">
+        <label>Specify category</label>
+        <input type="text" id="f_categoryOther" placeholder="e.g. Society transfer fee" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Total amount (₹)</label>
+          <input type="number" id="f_amount" min="0" step="1" placeholder="e.g. 50000" required />
+        </div>
+        <div class="field">
+          <label>Paid so far (₹)</label>
+          <input type="number" id="f_paidAmount" min="0" step="1" placeholder="0" />
+          <div class="paid-hint">
+            <span id="statusPreview">Not paid yet</span>
+            <button type="button" id="useReceiptsTotalBtn" style="display:none;">Use receipts total</button>
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="f_date" />
+        </div>
+        <div class="field">
+          <label>Paid from</label>
+          <select id="f_source">
+            <option value="Home loan">Home loan</option>
+            <option value="Personal savings">Personal savings</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Receipts (optional — add every payment slip for this entry)</label>
+        <div class="receipts-list" id="receiptsList"></div>
+        <button type="button" class="add-receipt-btn" id="addReceiptBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add receipts (select multiple images or PDFs)
+        </button>
+        <input type="file" id="f_bill" accept="image/*,application/pdf" multiple style="display:none;" />
+      </div>
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="f_notes" rows="2" placeholder="Anything worth remembering"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnCancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="btnSave">Save entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="rvOverlay">
+  <div class="modal" style="max-width:420px;">
+    <h2>Receipts</h2>
+    <div class="rv-list" id="rvList"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="rvClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="close" id="lbClose">✕</button>
+  <img id="lbImg" src="" style="display:none;" />
+  <embed id="lbPdf" src="" type="application/pdf" style="display:none;" />
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
