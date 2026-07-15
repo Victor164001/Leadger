@@ -1,0 +1,20 @@
+{
+  "name": "flat-ledger",
+  "version": "1.0.0",
+  "description": "Flat purchase expense tracker — Turso (libSQL) + Vercel Blob, deployable to Vercel",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.4",
+    "@vercel/blob": "^2.6.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "nanoid": "^3.3.16"
+  }
+}
